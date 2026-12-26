@@ -371,30 +371,12 @@ public class AudioplayersDarwinPlugin: NSObject, FlutterPlugin {
 
     let eventHandler = AudioPlayersStreamHandler(channel: eventChannel)
 
-    let newPlayer = WrappedMediaPlayer(
-      reference: self,
-      eventHandler: eventHandler
-    )
+    let newPlayer = WrappedMediaPlayer(eventHandler: eventHandler)
     players[playerId] = newPlayer
   }
 
   func getPlayer(playerId: String) -> WrappedMediaPlayer? {
     return players[playerId]
-  }
-
-  @MainActor
-  func controlAudioSession() {
-    let anyIsPlaying = players.values.contains { player in
-      player.isPlaying
-    }
-
-    do {
-      try globalContext.activateAudioSession(active: anyIsPlaying)
-    } catch let error {
-      self.globalEvents.onError(
-        code: "DarwinAudioError", message: "Error configuring audio session: \(error)", details: nil
-      )
-    }
   }
 }
 

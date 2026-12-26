@@ -21,7 +21,6 @@ enum ReleaseMode: String {
   private(set) var isPlaying: Bool
   var releaseMode: ReleaseMode
 
-  private var reference: AudioplayersDarwinPlugin
   private var player: AVPlayer
   private var playbackRate: Double
   private var volume: Double
@@ -31,7 +30,6 @@ enum ReleaseMode: String {
   private var playerItemStatusObservation: NSKeyValueObservation?
 
   init(
-    reference: AudioplayersDarwinPlugin,
     eventHandler: AudioPlayersStreamHandler,
     player: AVPlayer = AVPlayer.init(),
     playbackRate: Double = defaultPlaybackRate,
@@ -39,7 +37,6 @@ enum ReleaseMode: String {
     releaseMode: ReleaseMode = defaultReleaseMode,
     url: String? = nil
   ) {
-    self.reference = reference
     self.eventHandler = eventHandler
     self.player = player
     self.completionObserver = nil
@@ -273,7 +270,9 @@ enum ReleaseMode: String {
       return
     }
 
-    reference.controlAudioSession()
+    // This player is still marked as playing here. Recomputing session state
+    // would synchronously reactivate the shared iOS audio session on the main
+    // thread for every completed sound. Keep completion local to this player.
     eventHandler.onComplete()
 
     await seek(time: toCMTime(millis: 0))

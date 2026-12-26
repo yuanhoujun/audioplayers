@@ -18,13 +18,6 @@ import MediaPlayer
       self.options = options
     }
 
-    public func activateAudioSession(
-      active: Bool
-    ) throws {
-      let session = AVAudioSession.sharedInstance()
-      try session.setActive(active)
-    }
-
     public func apply() throws {
       let session = AVAudioSession.sharedInstance()
       let combinedOptions = options.reduce(AVAudioSession.CategoryOptions()) {
@@ -119,9 +112,6 @@ import MediaPlayer
 #else
   // no-op impl of AudioContext for macos
   struct AudioContext {
-    func activateAudioSession(active: Bool) throws {
-    }
-
     func apply() throws {
       throw AudioPlayerError.warning("AudioContext configuration is not available on macOS")
     }
